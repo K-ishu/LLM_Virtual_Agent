@@ -146,6 +146,15 @@ def _attach_metadata(data: dict[str, Any], response_provider: str, response_mode
 
 
 def generate_requirements(project_description: str, client: LLMClient | None = None, use_context: bool = False) -> dict[str, Any]:
+    normalized = project_description.strip().casefold().strip("!?.,").strip()
+
+    if normalized in {"", "hi", "hello", "hey", "ciao", "salam", "سلام", "test", "ok"}:
+        return json.loads(
+            LLMClient._insufficient_input_response(
+                "requirements_generation"
+            )
+        )
+
     client = client or LLMClient()
     prompt = REQUIREMENTS_PROMPT.format(
         project_description=project_description,
