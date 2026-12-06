@@ -1,0 +1,37 @@
+﻿module,dimension,satisfied,evaluated,failed,percent
+Requirements,Correctness,19,19,0,100.0
+Requirements,Completeness,16,19,3,84.2105
+Requirements,Relevance,19,19,0,100.0
+Requirements,Consistency,11,19,8,57.8947
+Requirements,Groundedness,0,19,19,0.0
+Requirements,Practical Applicability,2,19,17,10.5263
+Review,Correctness,18,19,1,94.7368
+Review,Completeness,19,19,0,100.0
+Review,Relevance,19,19,0,100.0
+Review,Consistency,17,19,2,89.4737
+Review,Groundedness,19,19,0,100.0
+Review,Practical Applicability,13,19,6,68.4211
+Architecture,Correctness,19,19,0,100.0
+Architecture,Completeness,18,19,1,94.7368
+Architecture,Relevance,19,19,0,100.0
+Architecture,Consistency,14,19,5,73.6842
+Architecture,Groundedness,18,19,1,94.7368
+Architecture,Practical Applicability,4,19,15,21.0526
+Test Cases,Correctness,18,19,1,94.7368
+Test Cases,Completeness,18,19,1,94.7368
+Test Cases,Relevance,19,19,0,100.0
+Test Cases,Consistency,12,19,7,63.1579
+Test Cases,Groundedness,19,19,0,100.0
+Test Cases,Practical Applicability,4,19,15,21.0526
+Code Analysis,Correctness,17,19,2,89.4737
+Code Analysis,Completeness,19,19,0,100.0
+Code Analysis,Relevance,19,19,0,100.0
+Code Analysis,Consistency,17,19,2,89.4737
+Code Analysis,Groundedness,18,19,1,94.7368
+Code Analysis,Practical Applicability,18,19,1,94.7368
+Security,Correctness,14,19,5,73.6842
+Security,Completeness,8,19,11,42.1053
+Security,Relevance,19,19,0,100.0
+Security,Consistency,9,19,10,47.3684
+Security,Groundedness,16,19,3,84.2105
+Security,Practical Applicability,1,19,18,5.2632
