@@ -1,0 +1,140 @@
+{
+  "evaluation_version": "V3",
+  "project_briefs": 20,
+  "workflows": 6,
+  "archived_responses": 120,
+  "pilot_responses": 6,
+  "main_responses": 114,
+  "rag_enabled": false,
+  "reference_evaluation": {
+    "satisfied": 395,
+    "evaluated": 405,
+    "failed": 10,
+    "percent": 97.5309
+  },
+  "supplementary_evaluation": {
+    "satisfied": 529,
+    "evaluated": 684,
+    "failed": 155,
+    "percent": 77.3392
+  },
+  "supplementary_dimensions": [
+    {
+      "dimension": "Correctness",
+      "satisfied": "105",
+      "evaluated": "114",
+      "failed": "9",
+      "percent": "92.1053"
+    },
+    {
+      "dimension": "Completeness",
+      "satisfied": "98",
+      "evaluated": "114",
+      "failed": "16",
+      "percent": "85.9649"
+    },
+    {
+      "dimension": "Relevance",
+      "satisfied": "114",
+      "evaluated": "114",
+      "failed": "0",
+      "percent": "100.0"
+    },
+    {
+      "dimension": "Consistency",
+      "satisfied": "80",
+      "evaluated": "114",
+      "failed": "34",
+      "percent": "70.1754"
+    },
+    {
+      "dimension": "Groundedness",
+      "satisfied": "90",
+      "evaluated": "114",
+      "failed": "24",
+      "percent": "78.9474"
+    },
+    {
+      "dimension": "Practical Applicability",
+      "satisfied": "42",
+      "evaluated": "114",
+      "failed": "72",
+      "percent": "36.8421"
+    }
+  ],
+  "module_results": [
+    {
+      "module": "Requirements",
+      "reference_satisfied": "95",
+      "reference_evaluated": "97",
+      "reference_failed": "2",
+      "reference_percent": "97.9381",
+      "supplementary_satisfied": "67",
+      "supplementary_evaluated": "114",
+      "supplementary_failed": "47",
+      "supplementary_percent": "58.7719"
+    },
+    {
+      "module": "Review",
+      "reference_satisfied": "38",
+      "reference_evaluated": "38",
+      "reference_failed": "0",
+      "reference_percent": "100.0",
+      "supplementary_satisfied": "105",
+      "supplementary_evaluated": "114",
+      "supplementary_failed": "9",
+      "supplementary_percent": "92.1053"
+    },
+    {
+      "module": "Architecture",
+      "reference_satisfied": "97",
+      "reference_evaluated": "97",
+      "reference_failed": "0",
+      "reference_percent": "100.0",
+      "supplementary_satisfied": "92",
+      "supplementary_evaluated": "114",
+      "supplementary_failed": "22",
+      "supplementary_percent": "80.7018"
+    },
+    {
+      "module": "Test Cases",
+      "reference_satisfied": "97",
+      "reference_evaluated": "97",
+      "reference_failed": "0",
+      "reference_percent": "100.0",
+      "supplementary_satisfied": "90",
+      "supplementary_evaluated": "114",
+      "supplementary_failed": "24",
+      "supplementary_percent": "78.9474"
+    },
+    {
+      "module": "Code Analysis",
+      "reference_satisfied": "38",
+      "reference_evaluated": "38",
+      "reference_failed": "0",
+      "reference_percent": "100.0",
+      "supplementary_satisfied": "108",
+      "supplementary_evaluated": "114",
+      "supplementary_failed": "6",
+      "supplementary_percent": "94.7368"
+    },
+    {
+      "module": "Security",
+      "reference_satisfied": "30",
+      "reference_evaluated": "38",
+      "reference_failed": "8",
+      "reference_percent": "78.9474",
+      "supplementary_satisfied": "67",
+      "supplementary_evaluated": "114",
+      "supplementary_failed": "47",
+      "supplementary_percent": "58.7719"
+    }
+  ],
+  "software_validation": {
+    "release_version": "V4.4",
+    "regression_tests_passed": 81,
+    "regression_tests_total": 81,
+    "online_workflows_tested": 6,
+    "production_commit": "5e7c11d"
+  }
+}

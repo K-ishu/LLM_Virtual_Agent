@@ -337,3 +337,16 @@ The Security workflow provides defensive suggestions and proposed validation tes
 The project demonstrates the feasibility of an end-to-end LLM-based software-engineering assistant with six specialized workflows, human review, structured output validation, automated software tests and real cloud deployment. The scientific evaluation shows strong reference-check coverage and relevance, but the supplementary rubric reveals substantial limitations in practical applicability and other quality dimensions.
 
 The system is a working academic prototype rather than a production-certified SaaS platform. Its contribution is the integration of software-engineering workflows, systematic evaluation, human oversight and deployment evidence, with limitations stated explicitly.
+
+## Evaluation Documentation and Results
+
+- [Evaluation Methodology](docs/evaluation_methodology.md)
+- [Experimental Results](docs/experimental_results.md)
+- [Limitations and Future Work](docs/limitations.md)
+- [Evaluation Summary](results/evaluation_summary.json)
+- [Module Scores](results/module_scores.csv)
+- [Global Quality Dimensions](results/global_dimension_scores.csv)
+- [Module-Level Quality Dimensions](results/module_dimension_scores.csv)
+
+The final evaluation results are reported in the files above.
+Earlier evaluation artifacts are retained for historical reference.

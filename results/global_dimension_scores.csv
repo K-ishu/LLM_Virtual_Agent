@@ -1,0 +1,7 @@
+﻿dimension,satisfied,evaluated,failed,percent
+Correctness,105,114,9,92.1053
+Completeness,98,114,16,85.9649
+Relevance,114,114,0,100.0
+Consistency,80,114,34,70.1754
+Groundedness,90,114,24,78.9474
+Practical Applicability,42,114,72,36.8421
