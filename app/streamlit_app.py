@@ -126,10 +126,10 @@ def ask_ai(prompt: str) -> str:
 
     try:
         client = LLMClient()
-        response = client.chat(system_prompt, prompt)
+        response = client.chat_text(system_prompt, prompt)
         return clean_ai_text(getattr(response, "text", response))
-    except Exception as exc:
-        return f"AI request failed: {exc}"
+    except Exception:
+        return "AI request failed. Please retry or check the provider configuration."
 
 
 def submit_chat(prompt: str) -> None:
@@ -696,92 +696,20 @@ def render_workflow_result() -> None:
     )
 
 
-def run_workflow(action: str, brief: str) -> None:
-    brief = (brief or "").strip()
+def run_workflow(action: str, brief: str) -> str:
+    from app.workflow_adapter import run_structured_workflow, format_workflow_result
 
-    if not brief:
-        st.warning("Write a project brief first.")
-        return
-
-    prompts = {
-        "Requirements": f"""Generate professional software requirements for this project brief:
-
-{brief}
-
-Return the answer in clear presentation format with these exact headings:
-## Assumptions
-## Clarification Questions
-## Functional Requirements
-## Non-Functional Requirements
-## Risks
-
-Do not return raw JSON. Use concise professional bullet points.""",
-        "Review": f"""Review this project brief or requirements:
-
-{brief}
-
-Return the answer with these headings:
-## Review Summary
-## Detected Issues
-## Recommendations
-## Improved Requirements
-
-Focus on ambiguity, missing acceptance criteria, privacy/security gaps, contradictions, and unverifiable statements. Do not return raw JSON.""",
-        "Test Cases": f"""Generate professional test cases for this project:
-
-{brief}
-
-Return the answer with this heading:
-## Test Cases
-
-For each test case include ID, priority, preconditions, steps, expected result, and requirement covered. Do not return raw JSON.""",
-        "Architecture": f"""Suggest a high-level software architecture for this project:
-
-{brief}
-
-Return the answer with these headings:
-## Architecture Style
-## Main Components
-## Data Flow
-## Technology Stack
-## Deployment View
-## Security Considerations
-
-Do not return raw JSON.""",
-        "Code Analysis": f"""Analyze this code or technical description:
-
-{brief}
-
-Return the answer with these headings:
-## Summary
-## Detected Language/Technology
-## Quality Findings
-## Security Findings
-## Recommended Improvements
-
-Do not return raw JSON.""",
-        "Security": f"""Generate defensive security and unsafe scenario analysis for this project:
-
-{brief}
-
-Return the answer with these headings:
-## Potential Abuse Cases
-## Security Risks
-## Privacy Risks
-## Mitigations
-## Validation Tests
-
-Do not return raw JSON.""",
-    }
-
-    prompt = prompts[action]
-
-    with st.spinner("Running workflow..."):
-        result = ask_ai(prompt)
-
-    save_project_history()
+    st.session_state.workflow_result = ""
     st.session_state.workflow_title = action
+    data = run_structured_workflow(action, brief)
+    result = format_workflow_result(data)
+    if not result.strip():
+        raise ValueError("Empty workflow output")
     st.session_state.workflow_result = result
+    if data.get("status") == "insufficient_input":
+        return "insufficient_input"
+    save_project_history()
+    return "completed"
 
 
 def login_user(username: str, password: str) -> bool:
@@ -2503,16 +2431,19 @@ with main:
         else:
             try:
                 with st.spinner(f"Running {action} workflow..."):
-                    run_workflow(action, brief)
+                    status = run_workflow(action, brief)
 
-                if st.session_state.get("workflow_result", "").strip():
+                if status == "completed" and st.session_state.get("workflow_result", "").strip():
                     st.success(f"{action} workflow completed.")
+                elif status == "insufficient_input":
+                    st.warning("More input is required. Review the clarification questions below.")
                 else:
-                    st.warning("Workflow clicked, but no output was returned by the AI/backend.")
+                    st.session_state.workflow_result = ""
+                    st.warning("No valid workflow output was returned.")
 
-            except Exception as e:
-                st.session_state.workflow_result = f"Workflow error: {e}"
-                st.error(f"Workflow error: {e}")
+            except Exception:
+                st.session_state.workflow_result = ""
+                st.error("Workflow failed: the provider request, output validation, or result processing failed. Please retry.")
 
     if st.session_state.get("workflow_result", "").strip():
         render_workflow_result()

@@ -8,6 +8,15 @@ from typing import Any
 
 from app.corpus import retrieve_context
 from app.llm_client import LLMClient
+from app.output_schemas import (
+    SecurityOutput,
+    validate_generated_output,
+    RequirementsOutput,
+    ReviewOutput,
+    TestCasesOutput,
+    ArchitectureOutput,
+    CodeAnalysisOutput,
+)
 from app.prompts import (
     ARCHITECTURE_PROMPT,
     ATTACK_SCENARIO_PROMPT,
@@ -23,6 +32,14 @@ NO_CONTEXT = "No local corpus context provided."
 
 def _extract_json(text: str) -> dict[str, Any]:
     """Parse JSON robustly, with fallbacks for fenced or slightly malformed model outputs."""
+    # Preserve valid JSON before attempting recovery.
+    try:
+        data = json.loads(text or "")
+        if isinstance(data, dict):
+            return data
+    except json.JSONDecodeError:
+        pass
+
     cleaned = (text or "").strip()
 
     cleaned = re.sub(r"^```(?:json)?", "", cleaned, flags=re.IGNORECASE).strip()
@@ -136,6 +153,7 @@ def generate_requirements(project_description: str, client: LLMClient | None = N
     )
     response = client.chat(SYSTEM_PROMPT, prompt)
     data = _extract_json(response.text)
+    validate_generated_output(data, RequirementsOutput, "requirements_generation")
     return _attach_metadata(data, response.provider, response.model, "generate_requirements", use_context)
 
 
@@ -147,6 +165,7 @@ def review_requirements(requirements_text: str, client: LLMClient | None = None,
     )
     response = client.chat(SYSTEM_PROMPT, prompt)
     data = _extract_json(response.text)
+    validate_generated_output(data, ReviewOutput, "requirements_review")
     return _attach_metadata(data, response.provider, response.model, "review_requirements", use_context)
 
 
@@ -158,6 +177,7 @@ def generate_test_cases(requirements_text: str, client: LLMClient | None = None,
     )
     response = client.chat(SYSTEM_PROMPT, prompt)
     data = _extract_json(response.text)
+    validate_generated_output(data, TestCasesOutput, "test_case_generation")
     return _attach_metadata(data, response.provider, response.model, "generate_test_cases", use_context)
 
 
@@ -176,6 +196,7 @@ def suggest_architecture(
     )
     response = client.chat(SYSTEM_PROMPT, prompt)
     data = _extract_json(response.text)
+    validate_generated_output(data, ArchitectureOutput, "architecture_suggestion")
     return _attach_metadata(data, response.provider, response.model, "suggest_architecture", use_context)
 
 
@@ -189,6 +210,7 @@ def analyze_code(code_text: str, client: LLMClient | None = None, use_context: b
     )
     response = client.chat(SYSTEM_PROMPT, prompt)
     data = _extract_json(response.text)
+    validate_generated_output(data, CodeAnalysisOutput, "code_analysis")
     return _attach_metadata(data, response.provider, response.model, "analyze_code", use_context)
 
 
@@ -199,8 +221,12 @@ def generate_attack_scenarios(
     use_context: bool = False,
 ) -> dict[str, Any]:
     """Generate defensive attack, misuse, and unsafe scenarios with mitigations."""
-    if _is_generic_or_too_short(project_description):
-        return _insufficient_project_payload("generate_attack_scenarios")
+    if LLMClient._is_insufficient_input(project_description):
+        return json.loads(
+            LLMClient._insufficient_input_response(
+                "generate_attack_scenarios"
+            )
+        )
 
     client = client or LLMClient()
     combined_query = f"{project_description}\n\n{requirements_text}"
@@ -211,9 +237,7 @@ def generate_attack_scenarios(
     )
     response = client.chat(SYSTEM_PROMPT, prompt)
 
-    try:
-        data = _extract_json(response.text)
-    except Exception:
-        data = _fallback_attack_payload(project_description, requirements_text)
+    data = _extract_json(response.text)
+    SecurityOutput.model_validate(data)
 
     return _attach_metadata(data, response.provider, response.model, "generate_attack_scenarios", use_context)

@@ -49,6 +49,18 @@ Local reference context from downloaded datasets, if available:
 Check for ambiguity, incompleteness, inconsistency, unverifiable wording, privacy/security risks, missing edge cases, and missing acceptance criteria.
 Use the local context only as supporting examples of requirement quality concerns.
 
+Review quality rules (V4.4):
+- Distinguish ambiguity, redundancy and actual contradiction.
+- Support each issue with evidence from supplied requirements.
+- Preserve confirmed requirement IDs and intended behavior.
+- Do not silently introduce new business policies.
+- Label unconfirmed values as proposed assumptions.
+- Ask clarification questions about unresolved decisions.
+- Define measurable acceptance criteria where supported.
+- Specify measurement conditions for performance targets.
+- Check revised requirements for mutual consistency.
+- Do not invent issues merely to populate the issues list.
+
 Return valid JSON with exactly this schema:
 {{
   "summary": "...",
@@ -68,6 +80,23 @@ Requirements:
 
 Local reference context from downloaded datasets, if available:
 {reference_context}
+
+Test quality rules (V4.4):
+- Trace each test to requirements it actually verifies.
+- Use only existing requirement IDs when IDs are supplied.
+- Do not claim coverage unsupported by generated tests.
+- Include positive, negative and boundary cases where relevant.
+- Specify required fixtures, initial state and test data.
+- Provide reproducible steps and observable expected results.
+- Avoid alternative expected results unless policy is explicit.
+- Record unresolved policies in missing_information.
+- Use relative dates or a controlled clock.
+- For concurrency tests, specify overlapping operations
+  or synchronized submission.
+- Verify relevant persisted state and logs in privacy tests.
+- Do not invent thresholds as confirmed requirements.
+- Check consistency between steps, preconditions and results.
+- Describe proposed tests, not tests already executed.
 
 Return valid JSON with exactly this schema:
 {{
