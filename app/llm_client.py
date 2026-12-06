@@ -43,7 +43,19 @@ class LLMClient:
             return self._openai_chat(system_prompt, user_prompt)
         raise ValueError(f"Unsupported LLM_PROVIDER: {self.provider}")
 
-    def _openai_chat(self, system_prompt: str, user_prompt: str) -> LLMResponse:
+    def chat_text(self, system_prompt: str, user_prompt: str) -> LLMResponse:
+        """Free-form chat; structured task callers continue using chat()."""
+        if self.provider == "mock":
+            return LLMResponse(
+                text="Mock mode: general AI chat requires a real LLM provider.",
+                provider="mock",
+                model="deterministic-mock",
+            )
+        if self.provider == "openai":
+            return self._openai_chat(system_prompt, user_prompt, structured=False)
+        raise ValueError(f"Unsupported LLM_PROVIDER: {self.provider}")
+
+    def _openai_chat(self, system_prompt: str, user_prompt: str, *, structured: bool = True) -> LLMResponse:
         from openai import OpenAI
 
         api_key = os.getenv("OPENAI_API_KEY", "").strip()
@@ -58,13 +70,15 @@ class LLMClient:
         completion = client.chat.completions.create(
             model=self.model,
             temperature=0.2,
-            response_format={"type": "json_object"},
+            **({"response_format": {"type": "json_object"}} if structured else {}),
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
         )
-        content = completion.choices[0].message.content or "{}"
+        content = completion.choices[0].message.content
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError("Provider returned no content")
         return LLMResponse(text=content, provider="openai-compatible", model=self.model)
 
     # ---------------------------------------------------------------------
@@ -182,13 +196,37 @@ class LLMClient:
 
     @staticmethod
     def _domain_from_text(text: str) -> str:
+        """Select an existing deterministic mock template."""
         lower = text.lower()
-        if any(k in lower for k in ["student", "study", "course", "deadline", "schedule"]):
-            return "study_planner"
-        if any(k in lower for k in ["clinic", "doctor", "patient", "appointment", "medical"]):
+
+        # Clinical workflows require clinical indicators.
+        if re.search(
+            r"\b(?:clinics?|doctors?|patients?)\b", lower
+        ):
             return "clinic_booking"
-        if any(k in lower for k in ["bank", "fraud", "transaction", "loan", "payment"]):
+
+        # Scheduling alone does not imply education.
+        if re.search(
+            r"\b(?:students?|courses?|study|studying|exams?)\b",
+            lower
+        ):
+            return "study_planner"
+
+        # Commercial payments do not imply banking.
+        if re.search(
+            r"\b(?:e-commerce|ecommerce|checkout|"
+            r"shopping cart|product catalog|online store)\b",
+            lower
+        ):
+            return "generic_web_app"
+
+        if re.search(
+            r"\b(?:banks?|banking|loans?|fraud|"
+            r"finance|financial|budgets?|budgeting)\b",
+            lower
+        ):
             return "finance"
+
         return "generic_web_app"
 
     def _mock_response(self, user_prompt: str) -> str:
@@ -258,7 +296,7 @@ class LLMClient:
             ]
             non_functional = [
                 ("NFR-1", "security", "The system shall protect financial records using authentication and access control."),
-                ("NFR-2", "auditability", "The system shall keep an audit trail of alerts and reviewer decisions."),
+                ("NFR-2", "other", "The system shall keep an audit trail of alerts and reviewer decisions."),
             ]
         else:
             functional = [
@@ -304,7 +342,7 @@ class LLMClient:
                 {
                     "id": "ISSUE-2",
                     "severity": "medium",
-                    "type": "privacy/security",
+                    "type": "security",
                     "evidence": "The description does not specify authentication, authorization, or data-retention rules.",
                     "recommendation": "Add requirements for access control, data minimization, and secure storage.",
                 },
@@ -352,7 +390,7 @@ class LLMClient:
                     "steps": ["Submit a very short input such as 'hi'.", "Trigger generation."],
                     "expected_result": "The system asks clarification questions instead of inventing detailed artifacts.",
                     "priority": "high",
-                    "test_type": "robustness",
+                    "test_type": "negative",
                 },
             ],
             "coverage_notes": ["Functional and robustness tests are included."],
